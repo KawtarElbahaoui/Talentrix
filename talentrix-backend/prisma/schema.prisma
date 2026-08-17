@@ -1,0 +1,380 @@
+// ============================================================
+// TALENTRIX - Schéma de base de données (MySQL)
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------
+// ENUMS
+// ------------------------------------------------------------
+
+enum Role {
+  STUDENT
+  COMPANY
+  SCHOOL
+  ADMIN
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWED
+  INTERVIEW_INVITED
+  INTERVIEW_SCHEDULED
+  ACCEPTED
+  REJECTED
+}
+
+enum InterviewMode {
+  PRESENTIEL
+  VISIO
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum NotificationType {
+  APPLICATION_STATUS
+  NEW_OFFER
+  INTERVIEW_INVITE
+  CV_ANALYZED
+  MATCH_FOUND
+  SYSTEM
+}
+
+enum OfferStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum OpportunityType {
+  STAGE
+  PFE
+  EMPLOI
+  MISSION
+}
+
+// ------------------------------------------------------------
+// USER (compte de base - infos d'authentification)
+// ------------------------------------------------------------
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  role         Role
+  oauthProvider String?
+  oauthSubject String?
+  avatarUrl String?
+  isActive     Boolean  @default(true)
+  isVerified   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastLoginAt  DateTime?
+
+  student       Student?
+  company       Company?
+  school        School?
+
+  notifications Notification[]
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique @db.VarChar(512)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revoked   Boolean  @default(false)
+
+  @@map("refresh_tokens")
+}
+
+// ------------------------------------------------------------
+// STUDENT
+// ------------------------------------------------------------
+
+model Student {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  firstName String
+  lastName  String
+  phone     String?
+  filiere   String?
+  niveau    String?
+  location  String?
+  schoolId  Int?
+  school    School?  @relation(fields: [schoolId], references: [id])
+
+  // Préférences de carrière (renseignées pendant l'onboarding)
+  preferredOpportunityType String? // "STAGE" | "PFE" | "EMPLOI" | "MISSION"
+  preferredWorkMode        String? // "Télétravail" | "Hybride" | "Présentiel"
+  preferredSectors         String? @db.Text // CSV: "Technologie,Finance & Banque"
+
+  cvs          CV[]
+  applications Application[]
+  savedOffers      SavedOffer[]
+  followedCompanies FollowedCompany[]
+  selectedByCompanies CompanyCandidateSelection[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("students")
+}
+
+model SavedOffer {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  offerId   Int
+  offer     Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, offerId])
+  @@map("saved_offers")
+}
+
+model FollowedCompany {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, companyId])
+  @@map("followed_companies")
+}
+
+// ------------------------------------------------------------
+// COMPANY
+// ------------------------------------------------------------
+
+model Company {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name        String
+  sector      String?
+  logoUrl     String?
+  description String?  @db.Text
+  website     String?
+  address     String?
+
+  offers Offer[]
+  followedByStudents FollowedCompany[]
+  schoolPartners SchoolPartner[]
+  selectedCandidates CompanyCandidateSelection[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("companies")
+}
+
+
+model CompanyCandidateSelection {
+  id        Int      @id @default(autoincrement())
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  studentId Int
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([companyId, studentId])
+  @@map("company_candidate_selections")
+}
+
+// ------------------------------------------------------------
+// SCHOOL
+// ------------------------------------------------------------
+
+model School {
+  id      Int    @id @default(autoincrement())
+  userId  Int    @unique
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name            String
+  institutionType String? // ex: "École d'Ingénieurs"
+  city            String?
+  address String?
+  website String?
+  logoUrl String?
+
+  students    Student[]
+  departments Department[]
+  partners    SchoolPartner[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("schools")
+}
+
+model SchoolPartner {
+  id        Int      @id @default(autoincrement())
+  schoolId  Int
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([schoolId, companyId])
+  @@map("school_partners")
+}
+
+model Department {
+  id       Int    @id @default(autoincrement())
+  name     String
+  schoolId Int
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("departments")
+}
+
+// ------------------------------------------------------------
+// CV + ANALYSE IA
+// ------------------------------------------------------------
+
+model CV {
+  id        Int     @id @default(autoincrement())
+  studentId Int
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  fileName String
+  filePath String
+  fileSize Int
+  mimeType String
+  isActive Boolean @default(true)
+
+  aiAnalysis      Json?
+  aiScore         Int?
+  extractedSkills String?   @db.Text
+  analyzedAt      DateTime?
+
+  applications Application[]
+
+  createdAt DateTime @default(now())
+
+  @@map("cvs")
+}
+
+// ------------------------------------------------------------
+// OFFER (offre de stage)
+// ------------------------------------------------------------
+
+model Offer {
+  id             Int         @id @default(autoincrement())
+  companyId      Int
+  company        Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  title           String
+  opportunityType OpportunityType @default(STAGE)
+  description     String          @db.Text
+  requiredSkills  String          @db.Text
+  location        String?
+  workMode        String?   // "Présentiel", "Hybride", "Télétravail"
+  salary          String?   // ex: "4 500 DH/mois"
+  duration        String?
+  status          OfferStatus     @default(PUBLISHED)
+
+  applications Application[]
+  savedBy      SavedOffer[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("offers")
+}
+
+// ------------------------------------------------------------
+// APPLICATION (candidature)
+// ------------------------------------------------------------
+
+model Application {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  offerId   Int
+  offer     Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  cvId      Int
+  cv        CV       @relation(fields: [cvId], references: [id])
+
+  status          ApplicationStatus @default(PENDING)
+  matchScore      Int?
+  matchReasons    String?           @db.Text
+  rejectionReason String?          @db.Text
+
+  // Renseigné par l'entreprise une fois la candidature acceptée (suivi côté École)
+  supervisorName String?
+  startDate      DateTime?
+  endDate        DateTime?
+
+  interview Interview?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, offerId])
+  @@map("applications")
+}
+
+// ------------------------------------------------------------
+// INTERVIEW (entretien)
+// ------------------------------------------------------------
+
+model Interview {
+  id            Int         @id @default(autoincrement())
+  applicationId Int         @unique
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  mode        InterviewMode
+  scheduledAt DateTime
+  meetingLink String?
+  location    String?
+  status      InterviewStatus @default(SCHEDULED)
+  notes       String?         @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("interviews")
+}
+
+// ------------------------------------------------------------
+// NOTIFICATION
+// ------------------------------------------------------------
+
+model Notification {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type    NotificationType
+  title   String
+  message String           @db.Text
+  isRead  Boolean          @default(false)
+  link    String?
+
+  createdAt DateTime @default(now())
+
+  @@map("notifications")
+}

@@ -1,0 +1,23 @@
+import { useState } from 'react';
+import { Bell, Mail, Languages, ShieldCheck } from 'lucide-react';
+import { companyApi } from '../../api/companyApi';
+import { useLanguage } from '../../context/LanguageContext';
+
+export default function CompanySettings() {
+  const { language, setLanguage } = useLanguage();
+  const [notifications, setNotifications] = useState(localStorage.getItem('talentrix_company_notifications') !== 'off');
+  const [emailUpdates, setEmailUpdates] = useState(localStorage.getItem('talentrix_company_email') !== 'off');
+  const [passwords, setPasswords] = useState({currentPassword:'',newPassword:''});
+  const [message, setMessage] = useState(''); const [error,setError]=useState(''); const [saved,setSaved]=useState(false);
+  const savePrefs=()=>{localStorage.setItem('talentrix_company_notifications',notifications?'on':'off');localStorage.setItem('talentrix_company_email',emailUpdates?'on':'off');setSaved(true);setTimeout(()=>setSaved(false),1500);};
+  const updatePassword=async e=>{e.preventDefault();setError('');setMessage('');try{const r=await companyApi.updatePassword(passwords);setMessage(r.message||'Password updated successfully.');setPasswords({currentPassword:'',newPassword:''});}catch(err){setError(err.response?.data?.message||'Unable to update the password.');}};
+  return <div className="max-w-4xl space-y-6"><div><h1 className="text-2xl font-semibold text-gray-900">Settings</h1><p className="text-sm text-gray-500 mt-1">Manage notifications, language and account security.</p></div>
+    <div className="bg-white rounded-2xl border border-gray-100 p-6 space-y-6"><div className="flex items-center gap-3"><div className="h-10 w-10 rounded-xl bg-[#e9f7f8] text-[#128a9c] flex items-center justify-center"><Bell size={19}/></div><div><h2 className="font-semibold">Notifications</h2><p className="text-xs text-gray-400">Control how Talentrix keeps you informed.</p></div></div>
+      <label className="flex items-center justify-between gap-4"><span><b className="block text-sm text-gray-800">In-app notifications</b><span className="text-xs text-gray-400">Applications, interviews and AI matches</span></span><input type="checkbox" checked={notifications} onChange={e=>setNotifications(e.target.checked)} className="h-5 w-5 accent-[#128a9c]"/></label>
+      <label className="flex items-center justify-between gap-4"><span className="flex items-center gap-2"><Mail size={16} className="text-gray-400"/><span><b className="block text-sm text-gray-800">Email updates</b><span className="text-xs text-gray-400">Important account activity</span></span></span><input type="checkbox" checked={emailUpdates} onChange={e=>setEmailUpdates(e.target.checked)} className="h-5 w-5 accent-[#128a9c]"/></label>
+      <div className="border-t border-gray-100 pt-5"><div className="flex items-center gap-2 mb-2"><Languages size={17} className="text-[#128a9c]"/><label className="text-sm font-semibold">Language</label></div><select value={language} onChange={e=>setLanguage(e.target.value)} className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm"><option value="English">English</option><option value="French">Français</option></select><p className="text-xs text-gray-400 mt-2">The platform reloads automatically after switching language.</p></div>
+      <button onClick={savePrefs} className="bg-[#128a9c] text-white px-5 py-2.5 rounded-xl text-sm font-semibold">{saved?'Preferences saved ✓':'Save preferences'}</button>
+    </div>
+    <form onSubmit={updatePassword} className="bg-white rounded-2xl border border-gray-100 p-6 space-y-4"><div className="flex items-center gap-3 mb-2"><div className="h-10 w-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center"><ShieldCheck size={19}/></div><div><h2 className="font-semibold">Security</h2><p className="text-xs text-gray-400">Update your company account password.</p></div></div><input type="password" required value={passwords.currentPassword} onChange={e=>setPasswords({...passwords,currentPassword:e.target.value})} placeholder="Current password" className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm"/><input type="password" minLength={8} required value={passwords.newPassword} onChange={e=>setPasswords({...passwords,newPassword:e.target.value})} placeholder="New password (minimum 8 characters)" className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm"/>{message&&<p className="text-sm text-emerald-600">{message}</p>}{error&&<p className="text-sm text-red-600">{error}</p>}<button className="bg-[#0f2830] text-white px-5 py-2.5 rounded-xl text-sm font-medium">Update password</button></form>
+  </div>;
+}

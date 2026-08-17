@@ -1,0 +1,160 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Micro-interactions globales pour donner vie à l'interface */
+button, a {
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+button:active {
+  transform: scale(0.97);
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -8px rgba(15, 40, 48, 0.12);
+}
+
+/* Respecte les preferences d'accessibilité : coupe les animations décoratives */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Défilement infini (logos companys, témoignages) */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+.animate-marquee-slow {
+  animation: marquee 50s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===== Academic hero: halo diffus et professionnel ===== */
+.academic-halo {
+  background: radial-gradient(
+    ellipse 65% 55% at 100% 0%,
+    rgba(24, 164, 184, 0.28) 0%,
+    rgba(24, 164, 184, 0.16) 22%,
+    rgba(24, 164, 184, 0.08) 42%,
+    rgba(24, 164, 184, 0.035) 58%,
+    transparent 76%
+  );
+  z-index: 0;
+}
+
+/* ===== Professional legal pages ===== */
+.legal-page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #e9f7f8;
+  color: #0f2830;
+  padding: 105px 24px 70px;
+}
+.legal-page-halo {
+  position: absolute;
+  width: 760px;
+  height: 520px;
+  right: -260px;
+  top: -220px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(24,164,184,.22), rgba(24,164,184,.08) 38%, transparent 72%);
+}
+.legal-container { position: relative; z-index: 1; max-width: 1050px; margin: 0 auto; }
+.legal-back {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent;
+  color: #64828a; font-size: 14px; cursor: pointer; margin-bottom: 52px; padding: 8px 0;
+  transition: transform .25s ease, color .25s ease;
+}
+.legal-back:hover { color: #18a4b8; transform: translateX(-4px); }
+.legal-header { max-width: 790px; margin-bottom: 42px; }
+.legal-badge {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.72); border: 1px solid rgba(24,164,184,.14); color: #18a4b8;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.legal-header h1 { margin: 18px 0 16px; font-size: clamp(40px, 6vw, 68px); line-height: 1.02; letter-spacing: -.045em; font-weight: 750; }
+.legal-header p { max-width: 720px; color: rgba(15,40,48,.68); font-size: 18px; line-height: 1.75; }
+.legal-content {
+  background: rgba(255,255,255,.82); border: 1px solid rgba(24,164,184,.12); border-radius: 28px;
+  padding: clamp(26px, 5vw, 48px); box-shadow: 0 25px 70px rgba(15,40,48,.07); backdrop-filter: blur(12px);
+}
+.legal-content p { color: rgba(15,40,48,.72); font-size: 16px; line-height: 1.9; margin: 0 0 24px; }
+.legal-content p:last-child { margin-bottom: 0; }
+.legal-content ul { color: rgba(15,40,48,.72); line-height: 1.9; margin: 0 0 24px; padding-left: 22px; }
+.legal-updated { margin-top: 22px; color: rgba(15,40,48,.42); font-size: 12px; letter-spacing: .03em; }
+
+/* ===== Footer premium ===== */
+.footer-pro { position: relative; overflow: hidden; background: #0f2830; color: white; padding: 62px 24px 22px; }
+.footer-glow { position: absolute; width: 700px; height: 420px; right: -280px; top: -260px; background: radial-gradient(ellipse, rgba(24,164,184,.22), transparent 70%); pointer-events: none; }
+.footer-inner { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 60px; align-items: start; }
+.footer-description { max-width: 380px; margin-top: 18px; color: rgba(196,213,217,.72); font-size: 14px; line-height: 1.75; }
+.footer-label { display: block; margin-bottom: 16px; color: #c4d5d9; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.footer-links-grid { display: grid; gap: 12px; }
+.footer-links-grid a, .footer-links-grid button { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 0; border: 0; background: transparent; color: rgba(255,255,255,.72); font-size: 13px; text-decoration: none; cursor: pointer; transition: color .2s ease, transform .2s ease; }
+.footer-links-grid a:hover, .footer-links-grid button:hover { color: white; transform: translateX(3px); }
+.footer-social { display: flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid rgba(196,213,217,.22); border-radius: 12px; color: #c4d5d9; transition: .25s ease; }
+.footer-social:hover { border-color: #18a4b8; color: white; background: rgba(24,164,184,.12); transform: translateY(-3px); }
+.footer-bottom { position: relative; z-index: 1; max-width: 1180px; margin: 48px auto 0; padding-top: 18px; border-top: 1px solid rgba(196,213,217,.14); display: flex; justify-content: space-between; gap: 20px; color: rgba(196,213,217,.45); font-size: 11px; }
+
+/* ===== Review modal ===== */
+.review-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(15,40,48,.58); backdrop-filter: blur(8px); }
+.review-modal { position: relative; width: min(100%, 560px); max-height: min(90vh, 760px); overflow-y: auto; border: 1px solid rgba(24,164,184,.15); border-radius: 28px; background: #fff; padding: 36px; box-shadow: 0 30px 90px rgba(15,40,48,.25); }
+.review-close { position: absolute; right: 18px; top: 18px; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #e9f7f8; color: #0f2830; cursor: pointer; }
+.review-header { padding-right: 36px; margin-bottom: 26px; }
+.review-badge { display: inline-block; padding: 7px 11px; border-radius: 999px; background: #e9f7f8; color: #18a4b8; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; }
+.review-header h2 { margin: 14px 0 8px; color: #0f2830; font-size: 32px; line-height: 1.1; letter-spacing: -.03em; }
+.review-header p { margin: 0; color: rgba(15,40,48,.58); font-size: 14px; line-height: 1.65; }
+.review-form { display: grid; gap: 10px; }
+.review-form label { margin-top: 8px; color: #0f2830; font-size: 12px; font-weight: 700; }
+.review-form input, .review-form textarea { width: 100%; box-sizing: border-box; border: 1px solid #c4d5d9; border-radius: 14px; background: #fbfefe; padding: 13px 14px; color: #0f2830; outline: none; font: inherit; transition: border-color .2s ease, box-shadow .2s ease; }
+.review-form input:focus, .review-form textarea:focus { border-color: #18a4b8; box-shadow: 0 0 0 4px rgba(24,164,184,.10); }
+.rating-stars { display: flex; gap: 5px; margin-top: 3px; }
+.rating-stars button { border: 0; background: transparent; padding: 3px; cursor: pointer; }
+.rating-label { color: #6b878e; font-size: 11px; min-height: 15px; }
+.publish-review { margin-top: 10px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #18a4b8; color: white; padding: 14px 20px; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 12px 25px rgba(24,164,184,.22); }
+.publish-review:hover { transform: translateY(-2px); }
+
+@media (max-width: 850px) {
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 36px; }
+  .footer-brand-block { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .legal-page { padding: 80px 18px 50px; }
+  .legal-header h1 { font-size: 42px; }
+  .legal-content { border-radius: 22px; }
+  .footer-inner { grid-template-columns: 1fr; gap: 30px; }
+  .footer-bottom { flex-direction: column; }
+  .review-modal { padding: 28px 22px; border-radius: 22px; }
+}
+
+/* ===== Company onboarding ===== */
+.custom-scrollbar { scrollbar-width: thin; scrollbar-color: #a9b9bd transparent; }
+.custom-scrollbar::-webkit-scrollbar { width: 7px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #a9b9bd; border-radius: 999px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #18a4b8; }
